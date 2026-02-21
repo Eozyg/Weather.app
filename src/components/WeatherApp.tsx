@@ -32,6 +32,48 @@ type WeatherResult = {
   forecast: DailyForecast[];
 };
 
+function buildRecommendation(current: CurrentWeather | null, locationName: string): string {
+  if (!current) return '';
+  const t = Math.round(current.temperature);
+  const code = current.weathercode;
+  const warmClear = code === 0 || [1, 2, 3].includes(code);
+  const rainy = [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code);
+  const storm = [95, 96, 99].includes(code);
+  const snow = [71, 73, 75, 77, 85, 86].includes(code);
+
+  if (warmClear && t >= 20 && t <= 28) {
+    return `Hoy por la tarde va a hacer ${t}° en ${locationName} y es ideal para ir a tomar unos mates a la plaza o salir a hacer actividad física.`;
+  }
+  if (warmClear && t > 28 && t <= 34) {
+    return `En ${locationName} la tarde va a estar pesada, con unos ${t}°. Buscá sombra, hidratate bien y si salís a hacer ejercicio que sea suave y a última hora.`;
+  }
+  if (t > 34) {
+    return `En ${locationName} el calor va a ser intenso, alrededor de ${t}°. Mejor priorizar lugares frescos, mucha agua y actividades tranquilas bajo techo.`;
+  }
+  if (rainy && t >= 18) {
+    return `En ${locationName} se esperan unos ${t}° con lluvia. Buen clima para unos mates bajo techo, una buena serie o ponerse al día con algo pendiente. No te olvides del paraguas si salís.`;
+  }
+  if (rainy && t < 18) {
+    return `En ${locationName} va a hacer unos ${t}° y llover. Ideal para quedarse adentro, abrigado, con algo calentito y mates o café.`;
+  }
+  if (storm) {
+    return `En ${locationName} se pronostican tormentas con unos ${t}°. Lo mejor es evitar estar al aire libre mucho tiempo y priorizar lugares seguros y techados.`;
+  }
+  if (snow) {
+    return `En ${locationName} el día va a estar invernal, alrededor de ${t}° y con nieve o aguanieve. Abrigo en capas, buen calzado y planes tranquilos son la mejor opción.`;
+  }
+  if (t >= 15 && t < 20) {
+    return `En ${locationName} va a hacer unos ${t}°, clima templado ideal para caminar un rato, pasear con el perro o tomar mates al aire libre con un abrigo liviano.`;
+  }
+  if (t >= 8 && t < 15) {
+    return `En ${locationName} el día va a estar fresco, cerca de ${t}°. Sumá una camperita o buzo si salís y unas buenas medias para no pasar frío.`;
+  }
+  if (t < 8) {
+    return `En ${locationName} el frío se va a sentir, con unos ${t}°. Abrigo en serio, algo calentito para tomar y actividades puertas adentro son la jugada ganadora.`;
+  }
+  return '';
+}
+
 function WeatherIcon({ code, className = 'w-10 h-10' }: { code: number; className?: string }) {
   // Map Open‑Meteo weather codes to simple icons
   const icon = useMemo(() => {
@@ -488,9 +530,14 @@ export default function WeatherApp() {
           <section className="mb-12 flex justify-center">
             <div className="w-full max-w-2xl bg-white rounded-2xl border-2 border-slate-300 p-6 sm:p-8 shadow-md transition-all">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{selected.name}</h2>
-                  <p className="text-slate-600 mt-1 text-xs font-bold tracking-widest uppercase">{selected.admin1 || ''}</p>
+                <div className="space-y-2">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{selected.name}</h2>
+                    <p className="text-slate-600 mt-1 text-xs font-bold tracking-widest uppercase">{selected.admin1 || ''}</p>
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    {buildRecommendation(current, selected.name)}
+                  </p>
                 </div>
                 <div className="flex items-center gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
                   <WeatherIcon code={current.weathercode} className="w-16 h-16 text-slate-900 drop-shadow-sm" />

@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+}
+
+@layer components {
+  /* Animación del Sol */
+  .animate-sun-spin {
+    transform-origin: center;
+    animation: sun-spin 10s linear infinite;
+  }
+
+  @keyframes sun-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Animación de Nubes */
+  .animate-cloud-drift {
+    animation: cloud-drift 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes cloud-drift {
+    from { transform: translateX(-2px); }
+    to { transform: translateX(2px); }
+  }
+
+  /* Animación de Lluvia */
+  .animate-rain-drop {
+    animation: rain-drop 0.8s linear infinite;
+    opacity: 0;
+  }
+
+  .rain-delay-1 { animation-delay: 0s; }
+  .rain-delay-2 { animation-delay: 0.2s; }
+  .rain-delay-3 { animation-delay: 0.4s; }
+
+  @keyframes rain-drop {
+    0% { transform: translateY(-2px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(4px); opacity: 0; }
+  }
+
+  /* Animación de Rayos */
+  .animate-lightning {
+    animation: lightning-flash 3s ease-in-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes lightning-flash {
+    0%, 90%, 100% { opacity: 0; }
+    92% { opacity: 1; }
+    94% { opacity: 0.2; }
+    96% { opacity: 1; }
+  }
+}
+
+/* Clases para activar animaciones al hacer hover en el contenedor padre */
+.group:hover .animate-sun-spin-hover {
+  transform-origin: center;
+  animation: sun-spin 4s linear infinite;
+}
+
+.group:hover .animate-cloud-drift-hover {
+  animation: cloud-drift 2s ease-in-out infinite alternate;
+}
+
+.group:hover .animate-rain-drop-hover {
+  animation: rain-drop 0.6s linear infinite;
+}
+
+.group:hover .animate-lightning-hover {
+  animation: lightning-flash 2s ease-in-out infinite;
+}
